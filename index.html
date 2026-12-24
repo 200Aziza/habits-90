@@ -56,36 +56,51 @@ textarea,input[type=date]{width:100%;border:1px solid var(--line);border-radius:
 #msg{min-height:26px;font-size:14px;color:var(--soft);margin-top:8px}#msg button{margin-inline-start:8px}
 details{border-top:1px solid var(--line);margin-top:8px}summary{padding:12px 0;font-weight:600;cursor:pointer}
 fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:500;margin-bottom:6px;padding:0}
-.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wd button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:none;font-size:13px;padding:0}
+.wd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.wd button{min-height:44px;border:1px solid var(--line);border-radius:8px;background:none;font-size:13px;padding:0}
 .wd [aria-pressed=true]{background:var(--c);border-color:transparent;color:light-dark(#fff,#24121d);font-weight:600}
 @media(max-width:400px){li{column-gap:10px}.step .btn{min-width:40px;padding:0}.step input{width:46px;padding:0}.wd button{font-size:13px;letter-spacing:-.3px}}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.wall{position:sticky;top:0;height:100vh;overflow:auto}#grid{max-width:calc((100vh - 200px)*1.11);margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-li:nth-child(3) .tick[aria-pressed=true],fieldset:nth-child(3) [aria-pressed=true]{color:#4a1733}
+li:nth-child(3) .tick[aria-pressed=true],#days fieldset:nth-child(3) [aria-pressed=true]{color:#4a1733}
 .bk{display:flex;flex-wrap:wrap;gap:8px}.bk+p{font-size:14px;color:var(--soft);margin-top:8px}
+.rt{margin:18px 0 22px}
+.nowc{background:var(--wall);color:var(--wink);border-radius:12px;padding:18px}
+.nowc>p:first-child{font-size:14px;font-weight:600;color:var(--gold)}.nowc h2{font-size:28px;margin:4px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts:empty{display:none}
+.acts .btn{border-color:var(--gold)}.acts .main{background:var(--gold);color:light-dark(#fff,#24121d);font-weight:600;flex:1;font-variant-numeric:tabular-nums}
+.st{width:100%;display:grid;grid-template-columns:74px 1fr auto;gap:10px;align-items:center;text-align:start;min-height:46px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none}
+.st span{color:var(--soft);font-size:14px}.st i{font-style:normal;font-weight:600;color:var(--gold);font-size:14px}
+.st[aria-pressed=true] b{color:var(--soft);font-weight:400}.st b{font-weight:500}.st.cur b{font-weight:600;color:var(--gold)}
+.busy{margin-top:10px;font-size:14px}.busy[aria-pressed=true]{background:var(--gold);color:light-dark(#fff,#24121d);border-color:transparent}
+.tm{display:grid;grid-template-columns:1fr 130px;gap:8px;align-items:center;margin-bottom:6px}.tm label{margin:0;font-weight:400}
+input[type=time],select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:none;padding:6px 10px;font-size:16px}select option{color:#4a1733;background:#fff}
 </style></head><body><main>
 <section>
 <h1>عاداتي في 90 يوم</h1>
+<div class="rt"><div class="nowc"><p id="rwhen"></p><h2 id="rname"></h2><p id="rwhat"></p><div class="acts" id="racts"></div></div>
+<div id="rlist"></div><button class="btn busy" id="busy">يوم زحمة: الحد الأدنى فقط</button></div>
 <div class="day"><button class="btn" id="prev" aria-label="اليوم السابق">‹</button><div><h2 id="dayname"></h2><p id="daydate"></p></div><button class="btn" id="back" hidden>اليوم</button><button class="btn" id="next" aria-label="اليوم التالي">›</button></div>
 <ul id="list"></ul>
 <div class="note"><label for="note">ملاحظة اليوم</label><textarea id="note" rows="2" maxlength="1000" placeholder="مثلًا: الدرس الذي أنهيته في سطر"></textarea></div>
 <p id="msg" role="status"></p>
 <details><summary>الإعدادات</summary>
 <label for="start">تاريخ البداية</label><input type="date" id="start">
+<fieldset><legend>الهدف الرئيسي الآن</legend><select id="goal" aria-label="الهدف الرئيسي الآن"></select></fieldset>
+<fieldset><legend>أوقات الروتين</legend><div id="times"></div></fieldset>
 <div id="days"></div>
 <fieldset><legend>النسخة الاحتياطية</legend><div class="bk"><button class="btn" id="export">حفظ نسخة</button><button class="btn" id="import">استعادة نسخة</button><input type="file" id="file" accept=".json,application/json" hidden></div><p>سجلك محفوظ على هذا الجهاز فقط. احفظ نسخة كل فترة.</p></fieldset></details>
 </section>
 <section class="wall">
 <header><div><h2>جدار الـ90</h2><p id="full" style="text-align:start"></p></div><p><b id="pct"></b><br>التزامك حتى الآن</p></header>
 <div id="grid"></div>
-<p>كل بلاطة يوم، وكل بتلة عادة. اضغط أي يوم سابق لتعديله.</p>
+<p>كل بلاطة يوم من الأحد إلى الخميس، وكل بتلة عادة. اضغط أي يوم سابق لتعديله.</p>
 </section>
 </main>
 <script>
 {
 const $=i=>document.getElementById(i),N=90;
 const H=[{k:'halaqa',n:'الالتزام في الحلقة'},{k:'plank',n:'بلانك دقيقة'},{k:'push',n:'بوش اب من الصفر'},{k:'satr',n:'التطوير المهني: منصة سطر'}];
-const WD=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+const WD=['أحد','اثنين','ثلاثاء','أربعاء','خميس'];
 // مراحل مقترحة للبوش اب: [حتى اليوم، التمرين]
 const ST=[[14,'على الحائط، 3 جولات من 8'],[35,'على طاولة ثابتة، 3 جولات من 8'],[60,'على الركبتين، 3 جولات من 8'],[90,'كامل، 3 جولات بقدر استطاعتك']];
 const LEAF=['M20 20Q20 3 3 3Q3 20 20 20','M20 20Q37 20 37 3Q20 3 20 20','M20 20Q3 20 3 37Q20 37 20 20','M20 20Q20 37 37 37Q37 20 20 20'];
@@ -96,10 +111,16 @@ const wd=n=>new Date(n*864e5).getUTCDay();
 const fmt=n=>new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(n*864e5);
 let cfg=null,days={},ready=false,now=today(),sel=null,col=null,local=false,run=null;
 const pend=new Map;let busy=false;
-const start=()=>cfg?num(cfg.start):now;
-const due=(h,n)=>{const d=cfg?.days?.[h.k];return !Array.isArray(d)||d.includes(wd(n))};
+// التحدي 90 يومًا من أيام الأسبوع (الأحد إلى الخميس)، والجمعة والسبت خارج الحساب
+const FIRST='2026-12-27',off2=n=>wd(n)>4,work5=n=>{while(off2(n))n++;return n};
+const start=()=>work5(cfg?num(cfg.start):Math.max(now,num(FIRST)));
+let DL=[];
+const dates=()=>{const s=start();if(DL[0]!==s){DL=[];for(let n=s;DL.length<N;n++)if(!off2(n))DL.push(n)}return DL};
+function migrate(){if(!cfg||cfg.v===2)return;const d={};for(const k in cfg.days||{})if(Array.isArray(cfg.days[k])){const a=cfg.days[k].filter(x=>x<5);if(a.length)d[k]=a}
+  cfg={...cfg,start:FIRST,days:d,v:2};pend.set('config',cfg)}
+const due=(h,n)=>{if(off2(n))return false;const d=cfg?.days?.[h.k];return !Array.isArray(d)||d.includes(wd(n))};
 const rec=n=>days[str(n)]||{},done=(h,n)=>!!rec(n)[h.k];
-const last=()=>Math.min(now,start()+N-1);
+const last=()=>dates().filter(n=>n<=now).pop()??start();
 
 function say(t,retry){$('msg').textContent=t;if(retry){const b=document.createElement('button');b.className='btn';b.textContent='إعادة المحاولة';b.onclick=retry;$('msg').append(b)}}
 async function flush(){
@@ -111,7 +132,7 @@ async function flush(){
   catch(e){say('لم يُحفظ آخر تغيير.',flush)}
   busy=false}
 function save(k,v){pend.set(k,v);flush()}
-function saveCfg(c){cfg={start:str(start()),days:{},...cfg,...c};save('config',cfg)}
+function saveCfg(c){cfg={start:str(start()),days:{},v:2,...cfg,...c};save('config',cfg)}
 function saveDay(n,c){if(!cfg)saveCfg({});const k=str(n);days[k]={...days[k],...c};save(k,days[k]);draw()}
 
 $('list').innerHTML=H.map((h,i)=>`<li style="--c:var(--c${i})"><button class="tick" id="t-${h.k}" aria-label="${h.n}">✓</button><div><strong>${h.n}</strong><small id="s-${h.k}"></small></div>${h.k=='plank'?'<button class="btn" id="timer">ابدأ 1:00</button>':h.k=='push'?'<div class="step"><button class="btn" id="minus" aria-label="أنقص العدد">−</button><input id="reps" type="number" inputmode="numeric" min="0" max="999" placeholder="0" aria-label="عدد البوش اب"><button class="btn" id="plus" aria-label="زد العدد">+</button></div>':''}</li>`).join('');
@@ -119,20 +140,78 @@ $('grid').innerHTML=Array.from({length:N},(_,i)=>`<button data-i="${i}"><svg vie
 $('days').innerHTML=H.map((h,i)=>`<fieldset style="--c:var(--c${i})"><legend>أيام ${h.n}</legend><div class="wd">${WD.map((w,d)=>`<button data-h="${h.k}" data-d="${d}">${w}</button>`).join('')}</div></fieldset>`).join('');
 const tiles=[...$('grid').children];
 
-function streak(h){let c=0;for(let n=last();n>=start();n--){if(done(h,n))c++;else if(due(h,n)&&n!==now)break}return c}
+function streak(h){let c=0;for(const n of dates().filter(n=>n<=last()).reverse()){if(done(h,n))c++;else if(due(h,n)&&n!==now)break}return c}
+// الروتين اليومي: محطات بوقت، والتطبيق يعرض محطة واحدة في كل مرة
+const G=[['منصة سطر','مسار طويق','فتح منصة سطر وإكمال آخر درس'],['اختبار ستيب','اختبار ستيب','حل نموذج تدريبي ومراجعة الأخطاء'],['مشروع بيانات','مشروع بيانات','خطوة واحدة في مشروع السيرة']];
+const EN={0:'قواعد',1:'قراءة',2:'استماع',3:'قواعد',4:'قراءة'};
+const S=[
+ {k:'move',n:'حركة',t:'08:00',m:25,x:10,d:()=>'مشي، وبعده البلانك والبوش اب من القائمة تحت'},
+ {k:'goal',n:'الهدف الرئيسي',t:'09:30',m:60,x:15,d:()=>G[goal()][2]+'، والجوال على الصامت'},
+ {k:'eng',n:'إنجليزي',t:'10:45',m:30,d:()=>'اليوم: '+EN[wd(now)]},
+ {k:'jobs',n:'وظائف ولينكدإن',t:'16:30',m:30,d:()=>[0,2,4].includes(wd(now))?'نشر منشور لينكدإن، ثم التقديم على وظيفة':'التقديم على وظيفتين في الرياض'},
+ {k:'close',n:'إقفال اليوم',t:'23:30',m:0,x:0,d:()=>'الجوال على الشاحن بعيدًا عن السرير، والنوم 12:00'}];
+const goal=()=>G[cfg?.goal]?cfg.goal:0,time=x=>cfg?.times?.[x.k]||x.t,min=t=>+t.slice(0,2)*60+ +t.slice(3);
+const clock=t=>{const h=+t.slice(0,2);return (h%12||12)+':'+t.slice(3)+(h<12?' ص':' م')};
+const rt=()=>rec(now).rt||{},isDone=x=>x.k=='goal'?!!rec(now).satr:rt()[x.k]===1,isSkip=x=>!isDone(x)&&rt()[x.k]===2;
+const plan=()=>S.filter(x=>!off2(now)&&(!rt().busy||x.x!==undefined)).sort((a,b)=>min(time(a))-min(time(b)));
+const len=x=>rt().busy&&x.x!==undefined?x.x:x.m;
+const mark=(x,v)=>saveDay(now,{rt:{...rt(),[x.k]:v},...(x.k=='goal'?{satr:v===1}:{})});
+let work=null;try{work=JSON.parse(localStorage.getItem('h90t'))}catch{}
+function setWork(w){work=w;try{w?localStorage.setItem('h90t',JSON.stringify(w)):localStorage.removeItem('h90t')}catch{}}
+const left=()=>{const s=Math.max(0,Math.ceil((work.end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function act(t,f,c){const b=document.createElement('button');b.className='btn '+(c||'');b.textContent=t;b.onclick=f;$('racts').append(b);return b}
+function show(a,b,c){$('rwhen').textContent=a;$('rname').textContent=b;$('rwhat').textContent=c;$('racts').textContent=''}
+function current(){const d=new Date,m=d.getHours()*60+d.getMinutes(),p=plan(),c=p.find(x=>x.k=='close'),open=x=>!isDone(x)&&!isSkip(x);
+  if(work){const w=p.find(x=>x.k==work.k);if(w)return {x:w,m}}
+  if(m<240)return {night:true};
+  if(c&&m>=min(time(c)))return open(c)?{x:c,m}:{night:true};
+  return {x:p.find(x=>x!==c&&open(x))||(c&&open(c)?c:null),m}}
+function drawRt(){
+  if(!ready)return;
+  if(work&&work.day!==now)setWork(null);
+  const {x,m,night}=current(),p=plan();
+  if(now<start())show('الروتين','يبدأ '+fmt(start()),'من الأحد إلى الخميس');
+  else if(night&&!off2(now))show('الآن','نوم','أول محطة: '+clock(time(S[0])));
+  else if(off2(now))show('نهاية الأسبوع','راحة','خارج حساب التحدي، والعودة يوم الأحد');
+  else if(!x)show('اليوم','اكتمل الروتين','باقي اليوم لك');
+  else{const early=min(time(x))>m;
+    show(work?'جارٍ الآن':early?'التالي الساعة '+clock(time(x)):'الآن',x.k=='goal'?G[goal()][1]:x.n,x.d());
+    if(work){act(left(),()=>{},'main').id='rleft';act('تم',()=>{setWork(null);mark(x,1)});act('إيقاف',()=>{setWork(null);drawRt()})}
+    else{const l=len(x);
+      if(l)act('ابدأ '+l+' دقيقة',()=>{try{ac=ac||new AudioContext;ac.resume()}catch{}setWork({k:x.k,day:now,end:Date.now()+l*6e4});drawRt()},'main');
+      act('تم',()=>mark(x,1),l?'':'main');if(x.k!='close')act('تخطَّ',()=>mark(x,2))}}
+  $('rlist').innerHTML=now<start()?'':p.map(y=>`<button class="st${y===x?' cur':''}" data-k="${y.k}" aria-pressed="${isDone(y)}"><span>${clock(time(y))}</span><b>${y.n}</b><i>${isDone(y)?'✓':isSkip(y)?'تخطيته':''}</i></button>`).join('');
+  $('busy').hidden=off2(now)||now<start();$('busy').setAttribute('aria-pressed',!!rt().busy);
+}
+$('rlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=S.find(y=>y.k==b.dataset.k);if(work?.k==x.k)setWork(null);mark(x,isDone(x)||isSkip(x)?0:1)};
+$('busy').onclick=()=>{setWork(null);saveDay(now,{rt:{...rt(),busy:!rt().busy}})};
+$('goal').innerHTML=G.map((g,i)=>`<option value="${i}">${i+1}. ${g[1]}</option>`).join('');
+$('goal').onchange=e=>{saveCfg({goal:+e.target.value});draw()};
+$('times').innerHTML=S.map(x=>`<div class="tm"><label for="tm-${x.k}">${x.n}</label><input type="time" id="tm-${x.k}" data-k="${x.k}"></div>`).join('');
+$('times').onchange=e=>{if(!/^\d\d:\d\d$/.test(e.target.value))return draw();saveCfg({times:{...cfg?.times,[e.target.dataset.k]:e.target.value}});draw()};
+let lm=-1;
+setInterval(()=>{if(!ready)return;
+  if(work){if(work.day!==now)return drawRt();
+    if(Date.now()>=work.end){const x=S.find(y=>y.k==work.k);setWork(null);beep(990);mark(x,1);say('انتهى الوقت، وتسجلت المحطة.')}
+    else if($('rleft'))$('rleft').textContent=left()}
+  const m=new Date().getMinutes();if(m!==lm){lm=m;drawRt()}},1000);
+
 function draw(){
+  drawRt();
+  const gn='التطوير المهني: '+G[goal()][0];H[3].n=gn;$('t-satr').setAttribute('aria-label',gn);$('s-satr').previousElementSibling.textContent=gn;$('days').lastElementChild.firstElementChild.textContent='أيام '+gn;
+  $('goal').disabled=!ready;$('goal').value=goal();for(const x of S){const i=$('tm-'+x.k);i.disabled=!ready;if(document.activeElement!==i)i.value=time(x)}
   const s=start(),l=last(),wait=now<s;
-  if(sel===null||sel<s||sel>l)sel=wait?s:l;
-  const i=sel-s,r=rec(sel),off=!ready||wait;
+  if(sel===null||!dates().includes(sel)||sel>l)sel=wait?s:l;
+  const past=wait?[]:dates().filter(n=>n<=l),i=dates().indexOf(sel),r=rec(sel),off=!ready||wait;
   $('dayname').textContent=wait?`تبدأ بعد: ${s-now} يوم`:`اليوم ${i+1} من ${N}`;
   $('daydate').textContent=fmt(sel);
   $('prev').disabled=wait||sel<=s;$('next').disabled=wait||sel>=l;$('back').hidden=wait||sel===l;
   let D=0,T=0,F=0;
-  for(let n=s;n<=l;n++){let a=0,b=0;for(const h of H){const x=done(h,n);if(x)a++;if((due(h,n)&&n!==now)||x)b++}
+  for(const n of past){let a=0,b=0;for(const h of H){const x=done(h,n);if(x)a++;if((due(h,n)&&n!==now)||x)b++}
     D+=a;T+=b;if(H.some(h=>due(h,n))&&H.every(h=>!due(h,n)||done(h,n)))F++}
   $('pct').textContent=(T?Math.round(D/T*100):0)+'%';$('full').textContent=`أيام مكتملة: ${F}`;
   for(const h of H){const b=$('t-'+h.k);b.disabled=off;b.setAttribute('aria-pressed',done(h,sel));
-    let c=0;for(let n=s;n<=l;n++)c+=done(h,n);
+    let c=0;for(const n of past)c+=done(h,n);
     const p=[`متتالية: ${streak(h)}`,`المجموع: ${c}`];
     if(!due(h,sel))p.unshift('ليست من أيامك اليوم');
     if(h.k=='push')p.push('مقترح: '+ST.find(x=>i<x[0])[1]);
@@ -143,14 +222,14 @@ function draw(){
   if(document.activeElement!==$('reps'))$('reps').value=r.reps||'';
   if(document.activeElement!==$('note'))$('note').value=r.note||'';
   if(document.activeElement!==$('start'))$('start').value=str(s);
-  tiles.forEach((t,j)=>{const n=s+j;t.disabled=n>now;t.className=(n===now?'now ':'')+(n===sel&&!wait?'sel':'');
+  tiles.forEach((t,j)=>{const n=dates()[j];t.disabled=n>now;t.className=(n===now?'now ':'')+(n===sel&&!wait?'sel':'');
     let c=0;H.forEach((h,k)=>{const x=done(h,n);c+=x;t.firstChild.children[k].setAttribute('class',x?'p'+k:due(h,n)?'':'none')});
     t.setAttribute('aria-label',`اليوم ${j+1}، أنجزت ${c} من 4`)});
   for(const b of $('days').querySelectorAll('button')){b.disabled=!ready;const d=cfg?.days?.[b.dataset.h];b.setAttribute('aria-pressed',!Array.isArray(d)||d.includes(+b.dataset.d))}
 }
 function go(n){flushNote();document.activeElement?.blur?.();sel=n;draw()}
-$('prev').onclick=()=>go(sel-1);$('next').onclick=()=>go(sel+1);$('back').onclick=()=>go(last());
-$('grid').onclick=e=>{const b=e.target.closest('button');if(b)go(start()+ +b.dataset.i)};
+const hop=k=>go(dates()[dates().indexOf(sel)+k]);$('prev').onclick=()=>hop(-1);$('next').onclick=()=>hop(1);$('back').onclick=()=>go(last());
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)go(dates()[+b.dataset.i])};
 for(const h of H)$('t-'+h.k).onclick=()=>saveDay(sel,{[h.k]:!done(h,sel)});
 const reps=v=>{v=Math.max(0,Math.min(999,Math.round(+v)||0));saveDay(sel,v?{reps:v,push:true}:{reps:0,push:false});$('reps').value=v||''};
 $('plus').onclick=()=>reps((rec(sel).reps||0)+1);$('minus').onclick=()=>reps((rec(sel).reps||0)-1);
@@ -159,7 +238,7 @@ let nt=0,nd=null;
 function flushNote(){if(nd===null)return;clearTimeout(nt);const n=nd;nd=null;saveDay(n,{note:$('note').value})}
 $('note').oninput=()=>{nd=sel;clearTimeout(nt);nt=setTimeout(flushNote,700)};$('note').onblur=flushNote;
 $('start').onchange=e=>{if(/^20\d\d-\d\d-\d\d$/.test(e.target.value)){saveCfg({start:e.target.value});sel=null;draw()}};
-$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {h,d}=b.dataset,a=new Set(cfg?.days?.[h]||[0,1,2,3,4,5,6]);
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {h,d}=b.dataset,a=new Set(cfg?.days?.[h]||[0,1,2,3,4]);
   a.has(+d)?a.delete(+d):a.add(+d);if(!a.size)return say('اختر يومًا واحدًا على الأقل.');saveCfg({days:{...cfg?.days,[h]:[...a].sort()}});draw()};
 
 // مؤقت البلانك: 5 ثوانٍ استعداد ثم 60 ثانية
@@ -182,7 +261,7 @@ function tickDay(){const t=today();if(t!==now){const f=sel===last();now=t;if(f&&
 setInterval(tickDay,30000);addEventListener('visibilitychange',()=>{document.hidden?flushNote():tickDay()});
 
 function goLocal(){local=true;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('h90:')){const v=JSON.parse(localStorage.getItem(k));k=='h90:config'?cfg=v:days[k.slice(4)]=v}}}catch{}
-  ready=true;say('');draw()}
+  migrate();ready=true;say('');draw();if(pend.size)flush()}
 const FILE='habits-90.json';
 $('export').onclick=async()=>{
   flushNote();
@@ -196,7 +275,7 @@ $('file').onchange=async e=>{
   try{o=JSON.parse(await f.text());if(o.app!='habits90'||!o.days||(o.config&&!D.test(o.config.start)))throw 0}catch{return say('هذا الملف ليس نسخة احتياطية صالحة.')}
   if(!confirm('ستحل النسخة محل السجل الحالي على هذا الجهاز. متابعة؟'))return;
   for(const k of Object.keys(localStorage))if(k.startsWith('h90:'))localStorage.removeItem(k);
-  cfg=o.config||null;days={};if(cfg)pend.set('config',cfg);
+  cfg=o.config||null;days={};migrate();if(cfg)pend.set('config',cfg);
   for(const [k,v] of Object.entries(o.days))if(D.test(k)&&v&&typeof v=='object'){days[k]=v;pend.set(k,v)}
   sel=null;draw();flush()};
 goLocal();
